@@ -2,6 +2,7 @@
 #include <GL/glut.h>
 #include <math.h>
 
+float animTime = 0.0f;
 //  Circle
 void drawCircle(float cx, float cy, float rad, int seg) {
     int i;
@@ -11,6 +12,24 @@ void drawCircle(float cx, float cy, float rad, int seg) {
         glVertex2f(cx + rad * cos(angle), cy + rad * sin(angle));
     }
     glEnd();
+}
+// Draws a flat, dark shadow on the ground
+void drawShadow(float x, float y, float width) {
+    glPushMatrix();
+    glTranslatef(x, y, 0.0f);
+
+    // A dark, slightly transparent-looking green (darker than the grass)
+    glColor3f(0.2f, 0.5f, 0.1f);
+
+    glBegin(GL_POLYGON);
+    for (int i = 0; i < 20; i++) {
+        float angle = 2.0f * 3.1416f * i / 20;
+        // We make the Y radius much smaller than X to "squash" the circle flat on the ground!
+        glVertex2f(width * cos(angle), (width / 3.0f) * sin(angle));
+    }
+    glEnd();
+
+    glPopMatrix();
 }
 
 // Ground
@@ -64,11 +83,18 @@ void drawGrass(float x, float y) {
 
 // Background mountain
 void drawMountain(float width, float height) {
-    glColor3f(0.4f, 0.5f, 0.4f);
     glBegin(GL_TRIANGLES);
-        glVertex2f(-width / 2.0f, 0.0f);
-        glVertex2f( width / 2.0f, 0.0f);
-        glVertex2f( 0.0f, height);
+        // LEFT HALF (Facing the Sun - Brighter Color)
+        glColor3f(0.5f, 0.6f, 0.5f);
+        glVertex2f(-width / 2.0f, 0.0f); // Bottom Left
+        glVertex2f( 0.0f, 0.0f);         // Bottom Middle
+        glVertex2f( 0.0f, height);       // Top Peak
+
+        // RIGHT HALF (Facing away from the Sun - Darker Shadow Color)
+        glColor3f(0.3f, 0.4f, 0.3f);
+        glVertex2f( 0.0f, 0.0f);         // Bottom Middle
+        glVertex2f( width / 2.0f, 0.0f); // Bottom Right
+        glVertex2f( 0.0f, height);       // Top Peak
     glEnd();
 }
 
@@ -117,17 +143,18 @@ void drawTree(float x, float y, float scale) {
         glVertex2f( 0.0f, 40.0f);
     glEnd();
 
-    glPopMatrix(); 
+    glPopMatrix(); // Restore the screen state
 }
 
 //Round Tree
 void drawRoundTree(float x, float y, float scale) {
     glPushMatrix();
 
+    // Move to the position (x, y) and then scale it
     glTranslatef(x, y, 0.0f);
     glScalef(scale, scale, 1.0f);
 
-    // Draw the trunk 
+    // Draw the trunk starting at 0,0
     glColor3f(0.40f, 0.25f, 0.15f);
     glBegin(GL_QUADS);
         glVertex2f(-3.0f, 0.0f);
@@ -346,7 +373,7 @@ void drawVillage_toilet(float x, float y, float scale) {
 void drawVillageHouseF(float x, float y, float scale) {
     glPushMatrix();
 
-    
+    // Move to the (x,y) location and scale it
     glTranslatef(x, y, 0.0f);
     glScalef(scale, scale, 1.0f);
 
@@ -594,7 +621,7 @@ void drawRiversideHouse(float x, float y, float scale) {
 void drawPaddyStorage(float x, float y, float scale) {
     glPushMatrix();
 
-    
+    // Move to the (x,y) location and scale it
     glTranslatef(x, y, 0.0f);
     glScalef(scale, scale, 1.0f);
 
@@ -635,26 +662,50 @@ void drawPaddyStorage(float x, float y, float scale) {
 }
 
 //  Flag
-void drawFlag(float x, float y, float scale) {
+//  drawFlag
+
+void drawFlag(float x, float y, float scale, float waveX, float waveY) {
     glPushMatrix();
     glTranslatef(x, y, 0.0f);
     glScalef(scale, scale, 1.0f);
 
+    // 1. Concrete Base (Two steps)
+    glColor3f(0.6f, 0.6f, 0.6f);
+    glBegin(GL_QUADS);
+        // Bottom step
+        glVertex2f(-12.5f, -4.0f); glVertex2f(12.5f, -4.0f);
+        glVertex2f(12.5f,  0.0f); glVertex2f(-12.5f,  0.0f);
+        // Top step
+        glVertex2f(-9.5f,  0.0f); glVertex2f(9.5f,  0.0f);
+        glVertex2f(9.5f,  2.0f); glVertex2f(-9.5f,  2.0f);
+    glEnd();
+
+    // 2. The 3 Poles (Made much taller!)
     glColor3f(0.8f, 0.8f, 0.8f);
     glLineWidth(3.0f);
     glBegin(GL_LINES);
-        glVertex2f(0.0f, 0.0f);
-        glVertex2f(0.0f, 17.0f);
+        // Left Pole (Empty)
+        glVertex2f(-6.5f, 2.0f); glVertex2f(-6.5f, 25.0f);
+        // Right Pole (Empty)
+        glVertex2f(6.5f, 2.0f); glVertex2f(6.5f, 25.0f);
+        // Center Pole (Taller for the flag!)
+        glVertex2f(0.0f, 2.0f); glVertex2f(0.0f, 32.0f);
     glEnd();
+    glLineWidth(1.0f); // Reset line thickness
 
+    // 3. The Green Cloth (Shifted up to match the taller pole)
     glColor3f(0.0f, 0.42f, 0.24f);
     glBegin(GL_POLYGON);
-        glVertex2f(0.0f, 17.0f); glVertex2f(10.0f, 15.0f);
-        glVertex2f(10.0f, 9.0f); glVertex2f(0.0f, 7.0f);
+        glVertex2f(0.0f, 32.0f);                  // Top-left
+        glVertex2f(10.0f + waveX, 30.0f + waveY); // Top-right (WAVING)
+        glVertex2f(10.0f + waveX, 24.0f + waveY); // Bottom-right (WAVING)
+        glVertex2f(0.0f, 22.0f);                  // Bottom-left
     glEnd();
 
+    // 4. The Red Circle (Shifted up)
     glColor3f(0.86f, 0.08f, 0.24f);
-    drawCircle(4.5f, 12.0f, 2.0f, 30);
+    drawCircle(4.5f + (waveX * 0.3f), 27.0f + (waveY * 0.3f), 2.0f, 30);
+
     glPopMatrix();
 }
 
@@ -700,7 +751,7 @@ void drawSchool(float x, float y, float scale) {
         glVertex2f(50.0f, 71.0f); glVertex2f(30.0f, 71.0f);
     glEnd();
 
-    drawFlag(80.0f, 53.0f, 1.0f);
+    //drawFlag(80.0f, 53.0f, 1.0f);
 
     glColor3f(0.5f, 0.7f, 0.9f);
     for (int row = 0; row < 2; row++) {
@@ -789,6 +840,47 @@ void drawBoat(float x, float y) {
         glVertex2f(-5.0f, 0.0f);  glVertex2f(5.0f, 0.0f);
         glVertex2f( 5.0f, 7.0f); glVertex2f(-5.0f, 7.0f);
     glEnd();
+
+    glPopMatrix();
+}
+
+//without roof boat
+
+void drawSimpleBoat(float x, float y) {
+    glPushMatrix();
+    glTranslatef(x, y, 0.0f);
+
+    // 1. Anchor Pole (Sticking out of the water)
+    glColor3f(0.25f, 0.15f, 0.05f); // Dark wet wood
+    glBegin(GL_QUADS);
+        glVertex2f(-26.0f, -4.0f); glVertex2f(-24.0f, -4.0f);
+        glVertex2f(-24.0f,  3.0f); glVertex2f(-26.0f,  3.0f);
+    glEnd();
+
+    // 2. The Rope (Tying the boat to the pole)
+    glColor3f(0.8f, 0.8f, 0.75f); // Light greyish-tan rope color
+    glLineWidth(2.0f);
+    glBegin(GL_LINE_STRIP);
+        glVertex2f(-15.0f, 0.0f);   // Start: Attached to the front tip of the boat
+        glVertex2f(-20.0f, -2.5f);  // Middle: The droop/slack of the rope hanging down
+        glVertex2f(-25.0f, 1.0f);   // End: Tied to the anchor pole
+    glEnd();
+    glLineWidth(1.0f); // Always reset line width back to 1.0f!
+
+    // 3. Main Wooden Hull
+    glColor3f(0.45f, 0.25f, 0.1f);
+    glBegin(GL_POLYGON);
+        glVertex2f(-15.0f, 0.0f);  glVertex2f(15.0f, 0.0f);   // Top edge
+        glVertex2f( 10.0f, -5.0f); glVertex2f(-10.0f, -5.0f); // Bottom edge
+    glEnd();
+
+    // 4. Wooden Oar / Paddle resting inside
+    glColor3f(0.2f, 0.1f, 0.05f);
+    glLineWidth(2.0f);
+    glBegin(GL_LINES);
+        glVertex2f(5.0f, 0.0f); glVertex2f(12.0f, 6.0f); // Oar sticking up
+    glEnd();
+    glLineWidth(1.0f);
 
     glPopMatrix();
 }
@@ -907,7 +999,7 @@ drawCircle(-90.0f, 89.0f, 6.5f, 90);
 
     // downhill details
 
-
+  drawShadow(40.0f, 10.0f, 6.0f); //shadow
     //tree-1
     drawTree(90.0f, 6.0f, 0.9f);
     //tree-2
@@ -933,35 +1025,65 @@ drawGrass(-10.0f, -30.0f);
         drawGrass(-94.0f, -37.0f);
             drawGrass(-94.0f, -10.0f);
 
+// Right side (around school and top fields)
+    drawGrass(25.0f, 10.0f);
+    drawGrass(35.0f, -5.0f);
+    drawGrass(70.0f, 30.0f);
+    drawGrass(85.0f, 20.0f);
+    drawGrass(95.0f, 5.0f);
 
+    // Right side lower (near the river and right fences)
+    drawGrass(35.0f, -45.0f);
+    drawGrass(50.0f, -50.0f);
+    drawGrass(65.0f, -40.0f);
+    drawGrass(85.0f, -48.0f);
+    drawGrass(92.0f, -25.0f);
+
+    // Center & Left side (around houses and left trees)
+    drawGrass(-30.0f, 5.0f);
+    drawGrass(-15.0f, 15.0f);
+    drawGrass(-85.0f, -55.0f);
+    drawGrass(-75.0f, -28.0f);
+    drawGrass(-5.0f, -15.0f);
 
 
 
 
 // Normal Trees on left
+drawShadow(-95.0f, 25.0f, 8.0f);//shadow
     drawTree(-95.0f, 25.0f, 0.5f);
-    drawTree(-85.0f, 30.0f, 0.6f);
-    drawTree(-75.0f, 25.0f, 0.5f);
-    drawTree(-65.0f, 30.0f, 0.6f);
+   // drawTree(-85.0f, 30.0f, 0.6f);
+   // drawTree(-75.0f, 25.0f, 0.5f);
+    //drawTree(-65.0f, 30.0f, 0.6f);
+    drawShadow(-55.0f, 25.0f, 8.0f);//shadow
     drawTree(-55.0f, 25.0f, 0.5f);
-    drawTree(-45.0f, 30.0f, 0.6f);
+
+     drawShadow(-45.0f, 30.0f, 7.0f);//shadow
+    drawTree(-45.0f, 30.0f, 0.6f); // right of the left ones
 
     // 4 Round Trees on left
+    drawShadow(-90.0f, 32.0f, 8.0f);//shadow
     drawRoundTree(-90.0f, 32.0f, 0.55f);
-    drawRoundTree(-78.0f, 28.0f, 0.55f);
-    drawRoundTree(-66.0f, 32.0f, 0.55f);
-    drawRoundTree(-54.0f, 28.0f, 0.55f);
+   // drawRoundTree(-78.0f, 28.0f, 0.55f);
+   // drawRoundTree(-66.0f, 32.0f, 0.55f);
+   // drawRoundTree(-54.0f, 28.0f, 0.55f);
 
 
  // 4 Round Trees on left
-    drawRoundTree(-90.0f, 32.0f, 0.55f);
+   // drawRoundTree(-90.0f, 32.0f, 0.55f);
+    drawShadow(-78.0f, 28.0f, 8.0f);//shadow
     drawRoundTree(-78.0f, 28.0f, 0.55f);
+     drawShadow(-66.0f, 32.0f, 8.0f);//shadow
     drawRoundTree(-66.0f, 32.0f, 0.55f);
+     drawShadow(-54.0f, 28.0f, 8.0f);//shadow
     drawRoundTree(-54.0f, 28.0f, 0.55f);
 
+  drawShadow(-80.0f, 10.0f, 6.0f);//shadow
   drawTree(-80.0f, 10.0f, 1.0f);
   drawRoundTree(-60.0f, 30.0f, 0.5f);
-      drawTree(-70.0f, 30.0f, 0.6f);
+
+   drawShadow(-70.0f, 30.0f, 10.0f);//shadow
+      drawTree(-70.0f, 30.0f, 0.6f);// left middle small one
 
     //farone paddyStorage
     drawPaddyStorage(-10.0f, 30.0f, 0.3f);
@@ -975,6 +1097,11 @@ drawGrass(-10.0f, -30.0f);
     drawVillageHouseF(-30.0f, -10.0f, 0.8f);
 
     drawSchool(20.0f, -20.0f, 0.75f);
+
+    //flag
+   drawSchool(20.0f, -20.0f, 0.75f);
+
+
     //Fenches
 
   // down to river
@@ -1003,6 +1130,13 @@ drawGrass(-10.0f, -30.0f);
         drawFence( 69.5f, -60.0f, 0.3f, 0.0f);
       drawFence( 84.0f, -60.0f, 0.3f, 0.0f);
 
+        // --- FLAG ANIMATION ---
+    float flagWindX = sin(animTime) * 1.2f;
+    float flagWindY = cos(animTime) * 0.5f;
+
+    // Draw the flag independently anywhere on the map!
+    drawFlag(70.0f, -28.0f, 1.0f, flagWindX, flagWindY);
+
     drawAngledHouseLeft(-40.0f, 20.0f, 0.5f);
      drawAngledHouseLeft(-10.0f, 20.0f, 0.4f);
 //windowHouse
@@ -1012,6 +1146,7 @@ drawGrass(-10.0f, -30.0f);
       drawRiversideHouse(-40.0f, -56.0f, 0.6f);
 
     drawBoat(0.0f, -61.0f);
+    drawSimpleBoat(-0.3f, -65.0f);
 
     //Tubewell
 
@@ -1023,6 +1158,13 @@ drawGrass(-10.0f, -30.0f);
     glutSwapBuffers();
 }
 
+void update(int value) {
+    animTime += 0.15f; // Increases the time
+
+    glutPostRedisplay(); // Tells OpenGL to redraw the screen!
+
+    glutTimerFunc(25, update, 0); // Calls itself every 16 milliseconds
+}
 
 
 void init() {
@@ -1042,7 +1184,7 @@ int main(int argc, char** argv) {
     init();
 
     glutDisplayFunc(display);
-
+glutTimerFunc(25, update, 0);
 
     glutMainLoop();
     return 0;
