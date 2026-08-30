@@ -1,0 +1,16 @@
+void drawCircle(float cx, float cy, float rad, int seg) {
+    int i;
+    glBegin(GL_POLYGON);
+    for (i = 0; i < seg; i++) {
+        float angle = 2.0f * 3.1416f * i / seg;
+        glVertex2f(cx + rad * cos(angle), cy + rad * sin(angle));
+    }
+    glEnd();
+}
+
+void drawCloud(float x, float y) {
+    glColor3f(1.0f, 1.0f, 1.0f);
+    drawCircle(x, y, 5.0f, 20);
+    drawCircle(x + 6.0f, y + 2.0f, 6.5f, 20);
+    drawCircle(x + 12.0f, y, 5.0f, 20);
+}
