@@ -4,14 +4,14 @@
 
 float animTime = 0.0f;
 float cloudX = 0.0f;
-float rainY = 0.0f;  //rain animation
-bool isRaining = false;  // change weather
+float rainY = 0.0f;  
+bool isRaining = false;  
 float floodLevel = -60.0f;
-float droneX = -120.0f;     // from left side
-float droneY = 75.0f;       // in the sky
-float packageDrop = 0.0f;   // fallen boxxoo
-bool droneFlying = false;   // Is the drone currently flying?
-bool packageDeli = false; // is package in terrese
+float droneX = -120.0f;     
+float droneY = 75.0f;       
+float packageDrop = 0.0f;  
+bool droneFlying = false;  
+bool packageDeli = false;
 bool isNight = false;
 bool isFlooding = false;
 //  Circle
